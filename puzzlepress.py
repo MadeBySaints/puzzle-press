@@ -748,6 +748,10 @@ INK_COLORS = [
 ]
 BLACK = (0.0, 0.0, 0.0)
 
+# Printed at the bottom of every page.
+CREDIT = ("MadeBySaints \u00a9 2026  \u2022  Boardhydra.com  "
+          "\u2022  play.crownsworn.games")
+
 
 def ink(index):
     """A dark colour that stays readable for letters and headings."""
@@ -797,10 +801,14 @@ def draw_header(c, number, total, instruction, title="WORD FIND",
     return top - 84
 
 
-def draw_footer(c, text, colorize=False):
+def draw_footer(c, text, colorize=False, credit=True):
     c.setFillColorRGB(*(ink(2) if colorize else BLACK))
     c.setFont("Helvetica", 9)
     c.drawCentredString(PAGE_W / 2, MARGIN * 0.75, text)
+    if credit:
+        c.setFillColorRGB(*(ink(1) if colorize else BLACK))
+        c.setFont("Helvetica", 8)
+        c.drawCentredString(PAGE_W / 2, MARGIN * 0.40, CREDIT)
 
 
 def page_layout(size, word_count):
@@ -1603,7 +1611,7 @@ def draw_word_key(c, key):
     draw_item_list(c, [word for word, *_ in key["placements"]], layout,
                    bottom, "W O R D S   T O   F I N D", colorize=colorize)
     draw_footer(c, f"{len(key['placements'])} words - answer key",
-                colorize=colorize)
+                colorize=colorize, credit=False)
 
 
 def draw_number_key(c, key):
@@ -1620,7 +1628,8 @@ def draw_number_key(c, key):
                    "N U M B E R S   T O   F I N D",
                    sort_key=lambda text: (len(text), int(text)),
                    colorize=colorize)
-    draw_footer(c, f"{len(numbers)} numbers - answer key", colorize=colorize)
+    draw_footer(c, f"{len(numbers)} numbers - answer key", colorize=colorize,
+                credit=False)
 
 
 def draw_crossword_key(c, key):
@@ -1633,7 +1642,7 @@ def draw_crossword_key(c, key):
                    key["cells"], key["placed"], solution=letters,
                    colorize=colorize)
     draw_footer(c, f"{len(key['placed'])} answers - answer key",
-                colorize=colorize)
+                colorize=colorize, credit=False)
 
 
 def draw_sudoku_key(c, key):
@@ -1641,7 +1650,7 @@ def draw_sudoku_key(c, key):
     draw_sudoku(c, key["number"], key["total"], key["level"],
                 key["solution"], colorize=colorize)
     draw_footer(c, f"Sudoku solution - {key['level'].title()}",
-                colorize=colorize)
+                colorize=colorize, credit=False)
 
 
 KEY_DRAWERS = {
@@ -1667,6 +1676,8 @@ def draw_answer_keys(c, keys):
             c.setFillColorRGB(0.42, 0.46, 0.5)
             c.setFont("Helvetica", 7.5)
             c.drawString(9, 8, f"Answer key - puzzle {key['number']}")
+            c.setFont("Helvetica", 5.5)
+            c.drawRightString(half_w - 10, 8, CREDIT)
             c.scale(0.5, 0.5)
             KEY_DRAWERS[key["kind"]](c, key)
             c.restoreState()
