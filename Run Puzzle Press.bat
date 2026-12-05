@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Puzzle Book Maker
+title Puzzle Press
 cd /d "%~dp0"
 
 if "%~1"=="" (
@@ -23,11 +23,11 @@ pause
 exit /b 1
 
 :run_py
-py -3 wordfind.py %ARGS%
+py -3 puzzlepress.py %ARGS%
 goto finished
 
 :run_python
-python wordfind.py %ARGS%
+python puzzlepress.py %ARGS%
 
 :finished
 if errorlevel 1 (

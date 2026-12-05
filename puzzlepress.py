@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-Puzzle Book - printable large-print puzzles on 8.5" x 11" (US Letter) paper.
+Puzzle Press - printable large-print puzzles on 8.5" x 11" (US Letter) paper.
 
-    python wordfind.py 5                          # 5 word finds
-    python wordfind.py 4 -t word -c animals       # animal word finds
-    python wordfind.py 4 -t number -l hard        # number searches
-    python wordfind.py 4 -t crossword -l easy     # crosswords with clues
-    python wordfind.py 4 -t sudoku -l medium      # sudoku
-    python wordfind.py 12 -t all                  # a mixed puzzle book
-    python wordfind.py 8 -a                       # ... with answer keys
-    python wordfind.py                            # clickable window
-    python wordfind.py --ui                       # the same window
-    python wordfind.py --menu                     # choose everything step by step
+    python puzzlepress.py 5                       # 5 word finds
+    python puzzlepress.py 4 -t word -c animals     # animal word finds
+    python puzzlepress.py 4 -t number -l hard      # number searches
+    python puzzlepress.py 4 -t crossword -l easy   # crosswords with clues
+    python puzzlepress.py 4 -t sudoku -l medium    # sudoku
+    python puzzlepress.py 12 -t all                # a mixed puzzle book
+    python puzzlepress.py 8 -a                     # ... with answer keys
+    python puzzlepress.py                          # clickable window
+    python puzzlepress.py --ui                     # the same window
+    python puzzlepress.py --menu                   # choose everything step by step
 
-On Windows, double-click run-puzzles.bat to open the clickable window.
+On Windows, double-click "Run Puzzle Press.bat" to open the clickable window.
 
 Every puzzle gets its own page, in big print, ready to send to a printer.
 
@@ -40,7 +40,7 @@ Without a category, word finds use a dictionary file, 4 to 15 letters long:
   5. a small built-in list, so the script still works offline
 
 Any plain text file with one word per line can be used as the dictionary, e.g.
-a full dictionary for harder puzzles:  python wordfind.py 5 --dict big-dict.txt
+a full dictionary for harder puzzles:  python puzzlepress.py 5 --dict big-dict.txt
 
 Word filter: a built-in blocklist keeps the printed sheets family friendly.
 Word finds and crosswords hide those words by default.  --allow-profanity
@@ -2480,8 +2480,8 @@ def generate_book(kinds, level, category, count, output, seed=None,
 
     buffer = io.BytesIO()
     c = canvas.Canvas(buffer, pagesize=letter)
-    c.setTitle("Printable Puzzle Book")
-    c.setAuthor("wordfind.py")
+    c.setTitle("Puzzle Press")
+    c.setAuthor("Puzzle Press")
     keys = []
 
     for index in range(count):
@@ -2744,7 +2744,7 @@ def main(argv=None):
         try:
             count = int(input("How many puzzle pages? ").strip())
         except ValueError:
-            sys.exit("Please give a whole number, e.g.  python wordfind.py 5")
+            sys.exit("Please give a whole number, e.g.  python puzzlepress.py 5")
     if count < 1:
         sys.exit("Please ask for at least one puzzle.")
     count = min(count, 500)
@@ -2871,13 +2871,13 @@ def run_ui():
         return (family, size, weight)
 
     root = tk.Tk()
-    root.title("Puzzle Book Maker")
+    root.title("Puzzle Press")
     root.configure(bg="#f2f4f7")
     root.resizable(False, False)
 
     banner = tk.Frame(root, bg="#22303c")
     banner.pack(fill="x")
-    tk.Label(banner, text="Puzzle Book Maker", bg="#22303c", fg="#ffffff",
+    tk.Label(banner, text="Puzzle Press", bg="#22303c", fg="#ffffff",
              font=ui_font(19, "bold"), anchor="w").pack(
                  fill="x", padx=20, pady=(16, 2))
     tk.Label(banner,

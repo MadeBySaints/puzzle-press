@@ -15,3 +15,6 @@ __pycache__/
 .freebuff/
 .vscode/
 .env
+
+# Build logs
+*.log
