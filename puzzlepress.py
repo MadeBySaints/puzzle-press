@@ -776,9 +776,12 @@ def letter_ink(row, col, seed=0):
 # --------------------------------------------------------------------------
 
 def draw_header(c, number, total, instruction, title="WORD FIND",
-                right="Large Print", category=None, colorize=False):
+                right="Large Print", category=None, colorize=False,
+                enabled=True):
     """Title, page number, level and the one-line instruction on the sheet."""
     top = PAGE_H - MARGIN
+    if not enabled:      # plain page: no title band, the grid starts at the top
+        return top
     main = ink(number) if colorize else BLACK
     c.setFillColorRGB(*main)
     c.setFont("Helvetica-Bold", 27 if len(title) <= 18 else 22)
@@ -801,7 +804,9 @@ def draw_header(c, number, total, instruction, title="WORD FIND",
     return top - 84
 
 
-def draw_footer(c, text, colorize=False, credit=True):
+def draw_footer(c, text, colorize=False, credit=True, enabled=True):
+    if not enabled:
+        return
     c.setFillColorRGB(*(ink(2) if colorize else BLACK))
     c.setFont("Helvetica", 9)
     c.drawCentredString(PAGE_W / 2, MARGIN * 0.75, text)
@@ -811,14 +816,13 @@ def draw_footer(c, text, colorize=False, credit=True):
         c.drawCentredString(PAGE_W / 2, MARGIN * 0.40, CREDIT)
 
 
-def page_layout(size, word_count):
+def page_layout(size, word_count, header_height=84.0):
     """Work out cell size and word-list rows so everything fits on the page."""
     content_w = PAGE_W - 2 * MARGIN
     columns = 4 if word_count > 18 else 3 if word_count > 8 else 2
     rows = -(-word_count // columns)
     line_height = 23.0
     list_height = 26.0 + rows * line_height
-    header_height = 84.0
     gap = 24.0
     grid_top = PAGE_H - MARGIN - header_height
     grid_room = grid_top - (MARGIN + list_height + gap)
@@ -1163,11 +1167,12 @@ def make_sudoku(level, rng):
     return best[1], best[2]
 
 
-def draw_sudoku(c, number, total, level, puzzle, colorize=False):
+def draw_sudoku(c, number, total, level, puzzle, colorize=False, chrome=True):
     top = draw_header(
         c, number, total,
         "Fill every row, column and 3 x 3 box with the digits 1 to 9.",
-        title="SUDOKU", right=level.title(), colorize=colorize)
+        title="SUDOKU", right=level.title(), colorize=colorize,
+        enabled=chrome)
 
     room = top - 14 - (MARGIN + 24)
     cell = min((PAGE_W - 2 * MARGIN) / 9, room / 9, 54.0)
@@ -1426,11 +1431,12 @@ def _draw_clue_block(c, heading, rows, x, top, width, font, leading,
 
 
 def draw_crossword(c, number, total, level, cells, placed, solution=None,
-                   colorize=False):
+                   colorize=False, chrome=True):
     top = draw_header(
         c, number, total,
         "Fit one letter in each square so every answer matches its clue.",
-        title="CROSSWORD", right=level.title(), colorize=colorize)
+        title="CROSSWORD", right=level.title(), colorize=colorize,
+        enabled=chrome)
 
     main = ink(number) if colorize else BLACK
 
@@ -1602,25 +1608,28 @@ def draw_word_key(c, key):
     layout = key["layout"]
     grid = key["grid"]
     colorize = key.get("colorize", False)
+    chrome = key.get("chrome", True)
     title = (f"WORD FIND: {key['category'].upper()}"
              if key["category"] else "WORD FIND")
     draw_header(c, key["number"], key["total"], key["instruction"],
-                title=title, right=key["level"].title(), colorize=colorize)
+                title=title, right=key["level"].title(), colorize=colorize,
+                enabled=chrome)
     bottom = draw_grid(c, grid, layout, placements=key["placements"],
                        colorize=colorize, color_seed=key["number"])
     draw_item_list(c, [word for word, *_ in key["placements"]], layout,
                    bottom, "W O R D S   T O   F I N D", colorize=colorize)
     draw_footer(c, f"{len(key['placements'])} words - answer key",
-                colorize=colorize, credit=False)
+                colorize=colorize, credit=False, enabled=chrome)
 
 
 def draw_number_key(c, key):
     layout = key["layout"]
     colorize = key.get("colorize", False)
+    chrome = key.get("chrome", True)
     numbers = [text for text, *_ in key["placements"]]
     draw_header(c, key["number"], key["total"], key["instruction"],
                 title="NUMBER SEARCH", right=key["level"].title(),
-                colorize=colorize)
+                colorize=colorize, enabled=chrome)
     bottom = draw_grid(c, key["grid"], layout,
                        placements=key["placements"], colorize=colorize,
                        color_seed=key["number"])
@@ -1629,7 +1638,7 @@ def draw_number_key(c, key):
                    sort_key=lambda text: (len(text), int(text)),
                    colorize=colorize)
     draw_footer(c, f"{len(numbers)} numbers - answer key", colorize=colorize,
-                credit=False)
+                credit=False, enabled=chrome)
 
 
 def draw_crossword_key(c, key):
@@ -1638,19 +1647,21 @@ def draw_crossword_key(c, key):
         for step, ch in enumerate(word):
             letters[(row + step * drow, col + step * dcol)] = ch
     colorize = key.get("colorize", False)
+    chrome = key.get("chrome", True)
     draw_crossword(c, key["number"], key["total"], key["level"],
                    key["cells"], key["placed"], solution=letters,
-                   colorize=colorize)
+                   colorize=colorize, chrome=chrome)
     draw_footer(c, f"{len(key['placed'])} answers - answer key",
-                colorize=colorize, credit=False)
+                colorize=colorize, credit=False, enabled=chrome)
 
 
 def draw_sudoku_key(c, key):
     colorize = key.get("colorize", False)
+    chrome = key.get("chrome", True)
     draw_sudoku(c, key["number"], key["total"], key["level"],
-                key["solution"], colorize=colorize)
+                key["solution"], colorize=colorize, chrome=chrome)
     draw_footer(c, f"Sudoku solution - {key['level'].title()}",
-                colorize=colorize, credit=False)
+                colorize=colorize, credit=False, enabled=chrome)
 
 
 KEY_DRAWERS = {
@@ -2318,6 +2329,11 @@ MENU_COLOR = (
     ("2", "Colorize everything", "yes"),
 )
 
+MENU_CHROME = (
+    ("1", "Headers and footers on", "yes"),
+    ("2", "No headers or footers - just the puzzle", "no"),
+)
+
 
 def _menu_choice(prompt, options, default_key):
     answers = {key: value for key, _, value in options}
@@ -2410,6 +2426,13 @@ def run_menu():
         print(f"   {key}. {label}")
     keys = _menu_choice("Answer keys [1]: ", MENU_KEYS, "1")
 
+    print()
+    print("  Headers and footers (title, instruction, footer, credit):")
+    for key, label, _ in MENU_CHROME:
+        print(f"   {key}. {label}")
+    chrome = _menu_choice("Headers and footers [1]: ", MENU_CHROME,
+                          "1") == "yes"
+
     output = (input("Save as [puzzles.pdf]: ").strip() or "puzzles.pdf")
     output = output.strip('"')
 
@@ -2432,16 +2455,18 @@ def run_menu():
             print("  Word snakes: words can turn corners.")
     if color:
         print("  Color: everything in color.")
+    if not chrome:
+        print("  Headers and footers: off - just the puzzle on each page.")
 
     return {"type": kind, "level": level, "category": category,
             "count": count, "output": output, "profanity": profanity,
             "answers": keys == "yes", "direction": direction,
-            "snakes": snakes, "color": color}
+            "snakes": snakes, "color": color, "chrome": chrome}
 
 def generate_book(kinds, level, category, count, output, seed=None,
                   size=None, words_per_page=None, dict_path=None,
                   profanity="filter", answers=False, direction="level",
-                  snakes=False, colorize=False, log=print):
+                  snakes=False, colorize=False, chrome=True, log=print):
     """Draw one puzzle per page and save the PDF.
 
     Shared by the command line and the window, so both make the same books.
@@ -2449,6 +2474,8 @@ def generate_book(kinds, level, category, count, output, seed=None,
     (swear words only).  answers adds quarter-size keys after the last puzzle.
     direction picks the word or number directions ("level" follows the skill
     level), snakes lets them turn corners, colorize prints the sheets in colour.
+    chrome=False leaves the title band, instruction, footer and credit off,
+    so the page is just the puzzle.
     """
     rng = random.Random(seed)
     if profanity == "all":
@@ -2537,12 +2564,14 @@ def generate_book(kinds, level, category, count, output, seed=None,
                 grid, placements = make_puzzle(grid_size, src, want, dirs, rng,
                                                top_heavy=(level == "expert"),
                                                snakes=snakes)
-                layout = page_layout(grid_size, len(placements))
+                layout = page_layout(grid_size, len(placements),
+                                     84.0 if chrome else 0.0)
                 instruction = instruction_for("word", level, direction, snakes)
                 draw_header(c, number, count, instruction,
                             title=(f"WORD FIND: {chosen.upper()}" if chosen
                                    else "WORD FIND"),
-                            right=level.title(), colorize=colorize)
+                            right=level.title(), colorize=colorize,
+                            enabled=chrome)
                 bottom = draw_grid(c, grid, layout, colorize=colorize,
                                    color_seed=number)
                 draw_item_list(c, [word for word, *_ in placements], layout,
@@ -2550,13 +2579,14 @@ def generate_book(kinds, level, category, count, output, seed=None,
                                colorize=colorize)
                 draw_footer(c, f"{len(placements)} words - "
                                f"{grid_size} x {grid_size} grid - "
-                               f"{level.title()}", colorize=colorize)
+                               f"{level.title()}", colorize=colorize,
+                            enabled=chrome)
                 keys.append({"kind": "word", "number": number,
                              "total": count, "level": level,
                              "category": chosen, "grid": grid,
                              "placements": placements, "layout": layout,
                              "instruction": instruction,
-                             "colorize": colorize})
+                             "colorize": colorize, "chrome": chrome})
 
             elif kind == "number":
                 settings = NUMBER_LEVELS[level]
@@ -2571,12 +2601,13 @@ def generate_book(kinds, level, category, count, output, seed=None,
                     grid_size, want, settings["digits"], dirs, rng,
                     snakes=snakes, used=number_used)
                 numbers = [text for text, *_ in placements]
-                layout = page_layout(grid_size, len(numbers))
+                layout = page_layout(grid_size, len(numbers),
+                                     84.0 if chrome else 0.0)
                 instruction = instruction_for("number", level, direction,
                                               snakes)
                 draw_header(c, number, count, instruction,
                             title="NUMBER SEARCH", right=level.title(),
-                            colorize=colorize)
+                            colorize=colorize, enabled=chrome)
                 bottom = draw_grid(c, grid, layout, colorize=colorize,
                                    color_seed=number)
                 draw_item_list(c, numbers, layout, bottom,
@@ -2585,12 +2616,13 @@ def generate_book(kinds, level, category, count, output, seed=None,
                                colorize=colorize)
                 draw_footer(c, f"{len(numbers)} numbers - "
                                f"{grid_size} x {grid_size} grid - "
-                               f"{level.title()}", colorize=colorize)
+                               f"{level.title()}", colorize=colorize,
+                            enabled=chrome)
                 keys.append({"kind": "number", "number": number,
                              "total": count, "level": level,
                              "grid": grid, "placements": placements,
                              "layout": layout, "instruction": instruction,
-                             "colorize": colorize})
+                             "colorize": colorize, "chrome": chrome})
 
             elif kind == "crossword":
                 known = len(crossword_used)
@@ -2598,24 +2630,25 @@ def generate_book(kinds, level, category, count, output, seed=None,
                                                used=crossword_used)
                 crossword_repeats += len(placed) - (len(crossword_used) - known)
                 draw_crossword(c, number, count, level, cells, placed,
-                               colorize=colorize)
+                               colorize=colorize, chrome=chrome)
                 draw_footer(c, f"{len(placed)} answers - {level.title()}",
-                            colorize=colorize)
+                            colorize=colorize, enabled=chrome)
                 keys.append({"kind": "crossword", "number": number,
                              "total": count, "level": level,
                              "cells": cells, "placed": placed,
-                             "colorize": colorize})
+                             "colorize": colorize, "chrome": chrome})
 
             else:
                 puzzle, solution = make_sudoku(level, rng)
                 given = sum(1 for row in puzzle for value in row if value)
                 draw_sudoku(c, number, count, level, puzzle,
-                            colorize=colorize)
+                            colorize=colorize, chrome=chrome)
                 draw_footer(c, f"Sudoku - {level.title()} - {given} clues",
-                            colorize=colorize)
+                            colorize=colorize, enabled=chrome)
                 keys.append({"kind": "sudoku", "number": number,
                              "total": count, "level": level,
-                             "solution": solution, "colorize": colorize})
+                             "solution": solution, "colorize": colorize,
+                             "chrome": chrome})
         except RuntimeError as exc:
             raise RuntimeError(f"Puzzle {number} ({kind}): {exc}") from exc
 
@@ -2646,7 +2679,8 @@ def generate_book(kinds, level, category, count, output, seed=None,
             "clue bank ran out.")
 
     label = ", ".join(TYPE_NAMES[kind] for kind in kinds)
-    extra = f" + {-(-len(keys) // 4)} answer-key page(s)" if keys else ""
+    extra = (f" + {-(-len(keys) // 4)} answer-key page(s)"
+             if answers and keys else "")
     log(f"Wrote {count} puzzle page{'s' if count != 1 else ''} "
         f"({label}){extra} to {output}")
     return output
@@ -2712,6 +2746,9 @@ def main(argv=None):
                         help="word snakes - let words turn corners")
     parser.add_argument("--color", action="store_true",
                         help="print the sheets in color")
+    parser.add_argument("--no-headers-footers", action="store_true",
+                        help="leave the title, rule, instruction, footer and "
+                             "credit off, so the page is just the puzzle")
     args = parser.parse_args(argv)
 
     if args.list_categories:
@@ -2746,6 +2783,7 @@ def main(argv=None):
         args.all_directions = answers["direction"] == "all"
         args.snakes = answers["snakes"]
         args.color = answers["color"]
+        args.no_headers_footers = not answers["chrome"]
         args.easy = False
 
     level = "easy" if args.easy else args.level
@@ -2804,7 +2842,8 @@ def main(argv=None):
                       words_per_page=args.words, dict_path=args.dict_path,
                       profanity=profanity, answers=args.answers,
                       direction=direction, snakes=args.snakes,
-                      colorize=args.color)
+                      colorize=args.color,
+                      chrome=not args.no_headers_footers)
     except RuntimeError as exc:
         sys.exit(str(exc))
 
@@ -2918,6 +2957,7 @@ def run_ui():
     direction_var = tk.StringVar(value=direction_labels[0])
     snakes_var = tk.BooleanVar(value=False)
     color_var = tk.BooleanVar(value=False)
+    bare_var = tk.BooleanVar(value=False)
     answers_var = tk.BooleanVar(value=False)
     pages_var = tk.StringVar(value="8")
     output_var = tk.StringVar(value=str(default_path))
@@ -2972,27 +3012,36 @@ def run_ui():
         font=ui_font(10))
     color_check.grid(row=6, column=1, columnspan=2, sticky="w", pady=5)
 
-    form_label(7, "Pages")
+    form_label(7, "Layout")
+    bare_check = tk.Checkbutton(
+        form, text="Clean pages - no headers or footers",
+        variable=bare_var, bg="#f2f4f7", fg="#3b4854",
+        activebackground="#f2f4f7", activeforeground="#3b4854",
+        selectcolor="#ffffff", highlightthickness=0, anchor="w",
+        font=ui_font(10))
+    bare_check.grid(row=7, column=1, columnspan=2, sticky="w", pady=5)
+
+    form_label(8, "Pages")
     pages_row = tk.Frame(form, bg="#f2f4f7")
-    pages_row.grid(row=7, column=1, columnspan=2, sticky="w", pady=5)
+    pages_row.grid(row=8, column=1, columnspan=2, sticky="w", pady=5)
     pages = ttk.Spinbox(pages_row, textvariable=pages_var, from_=1, to=200,
                         width=5, font=ui_font(10))
     pages.pack(side="left")
     tk.Label(pages_row, text="one puzzle per page", bg="#f2f4f7",
              fg="#7a8894", font=ui_font(9)).pack(side="left", padx=(10, 0))
 
-    form_label(8, "Answer keys")
+    form_label(9, "Answer keys")
     answers_check = tk.Checkbutton(
         form, text="Add keys at the end - four to a page",
         variable=answers_var, bg="#f2f4f7", fg="#3b4854",
         activebackground="#f2f4f7", activeforeground="#3b4854",
         selectcolor="#ffffff", highlightthickness=0, anchor="w",
         font=ui_font(10))
-    answers_check.grid(row=8, column=1, columnspan=2, sticky="w", pady=5)
+    answers_check.grid(row=9, column=1, columnspan=2, sticky="w", pady=5)
 
-    form_label(9, "Save as")
+    form_label(10, "Save as")
     path_row = tk.Frame(form, bg="#f2f4f7")
-    path_row.grid(row=9, column=1, columnspan=2, sticky="ew", pady=5)
+    path_row.grid(row=10, column=1, columnspan=2, sticky="ew", pady=5)
     path_row.columnconfigure(0, weight=1)
     path_entry = tk.Entry(path_row, textvariable=output_var,
                           font=ui_font(10), relief="flat", bg="#ffffff",
@@ -3096,6 +3145,7 @@ def run_ui():
         direction = direction_by_label[direction_var.get()]
         snakes = snakes_var.get()
         colorize = color_var.get()
+        chrome = not bare_var.get()
         answers = answers_var.get()
         kinds = (["word", "number", "crossword", "sudoku"]
                  if kind == "all" else [kind])
@@ -3112,7 +3162,7 @@ def run_ui():
                 generate_book(kinds, level, category, count, path,
                               profanity=profanity, answers=answers,
                               direction=direction, snakes=snakes,
-                              colorize=colorize,
+                              colorize=colorize, chrome=chrome,
                               log=lambda text: reports.put(("log", text)))
                 reports.put(("done", path))
             except Exception as exc:      # noqa: BLE001 - shown in the window

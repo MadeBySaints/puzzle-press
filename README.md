@@ -24,6 +24,7 @@ One Python file, one window, no page setup. Every puzzle gets a full page in big
 - **Word snakes**: let words turn corners instead of running in a straight line.
 - **Answer keys**: `-a` adds quarter-size keys at the end, four to a page. Straight words get a coloured capsule ring, turning words a thin trail through their cells, and a dot on the first letter. Crossword and sudoku keys are filled in.
 - **Colour mode**: dark inks for letters and headings, lighter tones only on rules and grid lines, so nothing washes out on paper.
+- **Clean pages**: `--no-headers-footers` prints just the puzzle — no title band, rule, instruction, footer or credit — and gives the grid the reclaimed space.
 - **No repeats**: a book never prints the same word or number twice while its list lasts — each category, the dictionary, crossword answers and number searches are all tracked across the whole export.
 - **Word filter**: family-friendly by default, `--allow-profanity` to include the filtered words, `--swear-words` for the inverse.
 
@@ -53,9 +54,10 @@ The window is a single form; every control maps to a flag above.
 5. **Directions** — Use the skill level, Every direction, No backward words, No diagonals, or Across and down only.
 6. **Extras** — tick *Word snakes — let words turn corners*.
 7. **Color** — tick *Colorize everything — dark inks, easy to read*.
-8. **Pages** — how many puzzle pages to make; each puzzle gets its own page.
-9. **Answer keys** — tick to add quarter-size keys, four to a page, after the last puzzle.
-10. **Save as** — where the PDF goes; *Browse...* picks the file.
+8. **Layout** — tick *Clean pages - no headers or footers* to drop the title band, instruction, footer and credit, leaving only the puzzle.
+9. **Pages** — how many puzzle pages to make; each puzzle gets its own page.
+10. **Answer keys** — tick to add quarter-size keys, four to a page, after the last puzzle.
+11. **Save as** — where the PDF goes; *Browse...* picks the file.
 
 Press **Make puzzle book** and the progress bar runs while the PDF is written; **Open PDF** then opens it in your PDF viewer. Word list and word filter grey out for number and sudoku pages, direction and snakes for crossword and sudoku, since those settings don't apply to them.
 
@@ -71,6 +73,7 @@ Useful flags:
 | `-a, --answers` | quarter-size answer keys after the last puzzle |
 | `--snakes` | words may turn corners |
 | `--color` | print the sheets in colour |
+| `--no-headers-footers` | print just the puzzle: no title, instruction, footer or credit |
 | `--no-diagonals` / `--no-reverse` / `--across-down` / `--all-directions` | direction presets |
 | `-s, --size`, `-w, --words` | override grid size and words per page |
 | `--allow-profanity` / `--swear-words` | word filter options |
