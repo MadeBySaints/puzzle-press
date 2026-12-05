@@ -1,0 +1,17 @@
+# Generated puzzle books
+*.pdf
+
+# Packaged app and PyInstaller output
+*.exe
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local tooling
+.freebuff/
+.vscode/
+.env
