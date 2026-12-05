@@ -42,6 +42,25 @@ python puzzlepress.py --menu                   # step-by-step prompts
 
 On Windows, double-click **Run Puzzle Press.bat** to open the window. Python 3.9+ is enough; tkinter ships with it.
 
+### Using the window
+
+The window is a single form; every control maps to a flag above.
+
+1. **Puzzle type** — Word find, Number search, Crossword, Sudoku, or Mixed book (all four).
+2. **Level** — Easy, Medium, Hard or Expert.
+3. **Word list** — the dictionary or one of the 15 categories. *Mix* uses a different category on every page.
+4. **Word filter** — Filter profanity, Allow profanity, or Inverse: swear words only.
+5. **Directions** — Use the skill level, Every direction, No backward words, No diagonals, or Across and down only.
+6. **Extras** — tick *Word snakes — let words turn corners*.
+7. **Color** — tick *Colorize everything — dark inks, easy to read*.
+8. **Pages** — how many puzzle pages to make; each puzzle gets its own page.
+9. **Answer keys** — tick to add quarter-size keys, four to a page, after the last puzzle.
+10. **Save as** — where the PDF goes; *Browse...* picks the file.
+
+Press **Make puzzle book** and the progress bar runs while the PDF is written; **Open PDF** then opens it in your PDF viewer. Word list and word filter grey out for number and sudoku pages, direction and snakes for crossword and sudoku, since those settings don't apply to them.
+
+Every puzzle page carries a header with the puzzle number, level and category, the one-line rule that matches the settings actually used, the grid, and the word or number list underneath. The footer repeats the item count, grid size and level.
+
 Useful flags:
 
 | Flag | What it does |
